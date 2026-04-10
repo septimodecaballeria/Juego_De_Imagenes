@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Proyecto Educativo</title>
+    <style>
+        /* CSS: Aquí defines cómo se ve todo */
+        body { font-family: sans-serif; text-align: center; background-color: #f0f2f5; }
+        .contenedor { background: white; width: 80%; max-width: 500px; margin: 50px auto; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        img { width: 100%; border-radius: 10px; margin-bottom: 15px; }
+        .opcion { display: block; width: 100%; padding: 10px; margin: 5px 0; cursor: pointer; border: 1px solid #ccc; border-radius: 5px; background: #fff; }
+        .opcion:hover { background: #e7f3ff; border-color: #007bff; }
+        #mensaje { margin-top: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor">
+        <h1>Trivia Educativa</h1>
+        
+        <div id="imagen-contenedor">
+            <img id="imagen-pregunta" src="https://via.placeholder.com/400x250?text=Cargando+Imagen..." alt="Pregunta">
+        </div>
+
+        <h2 id="texto-pregunta">Cargando pregunta...</h2>
+
+        <div id="opciones-contenedor"></div>
+
+        <div id="mensaje"></div>
+    </div>
+
+    <script>
+        // JAVASCRIPT: La lógica y "Base de Datos" (JSON)
+        const baseDeDatos = [
+            {
+                pregunta: "¿Cómo se llama mi mujer?",
+                imagen: "pregunta2.jpg",
+                opciones: ["Memoria RAM", "Procesador (CPU)", "Disco Duro"],
+                correcta: 1 // La posición 1 es Procesador
+            },
+            {
+                pregunta: "¿Cuál es la función principal de este periférico?",
+                imagen: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Logitech_G15_Keyboard.jpg/320px-Logitech_G15_Keyboard.jpg",
+                opciones: ["Salida de audio", "Almacenamiento", "Entrada de texto"],
+                correcta: 2
+            }
+        ];
+
+        let indiceActual = 0;
+
+        function cargarPregunta() {
+            const data = baseDeDatos[indiceActual];
+            document.getElementById("texto-pregunta").innerText = data.pregunta;
+            document.getElementById("imagen-pregunta").src = data.imagen;
+            
+            const contenedorBotones = document.getElementById("opciones-contenedor");
+            contenedorBotones.innerHTML = ""; // Limpiar botones anteriores
+
+            // Crear un botón por cada opción
+            data.opciones.forEach((opcion, index) => {
+                const boton = document.createElement("button");
+                boton.innerText = opcion;
+                boton.className = "opcion";
+                boton.onclick = () => verificarRespuesta(index);
+                contenedorBotones.appendChild(boton);
+            });
+        }
+
+        function verificarRespuesta(seleccionado) {
+            const mensaje = document.getElementById("mensaje");
+            if (seleccionado === baseDeDatos[indiceActual].correcta) {
+                mensaje.innerText = "¡Correcto! 🎉";
+                mensaje.style.color = "green";
+                
+                // Pasar a la siguiente después de 1.5 segundos
+                setTimeout(() => {
+                    indiceActual++;
+                    if (indiceActual < baseDeDatos.length) {
+                        mensaje.innerText = "";
+                        cargarPregunta();
+                    } else {
+                        document.querySelector(".contenedor").innerHTML = "<h2>¡Felicidades! Terminaste el juego.</h2>";
+                    }
+                }, 1500);
+            } else {
+                mensaje.innerText = "Error, intenta de nuevo. ❌";
+                mensaje.style.color = "red";
+            }
+        }
+
+        // Iniciar el juego al cargar la página
+        cargarPregunta();
+    </script>
+</body>
+</html>
